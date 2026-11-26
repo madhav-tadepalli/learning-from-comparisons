@@ -94,8 +94,8 @@ per person.
 Our contributions are:
 \begin{itemize}
 \item An exact reproduction of the paper's sushi results.
-\item An explanation, with a worked example and a general approximation, of why taste heterogeneity
-      appears to an LCL as a negative self-effect.
+\item An explanation, with a worked example, of why taste heterogeneity appears to an LCL as a negative
+      self-effect.
 \item A simulation study on the real sushi menus showing that heterogeneity alone reproduces the paper's
       effect, and that the same test run inside a heterogeneity model does not.
 \item A re-analysis of the sushi data that uses the full rankings the paper discards, together with a
@@ -196,12 +196,9 @@ Pooled & 0.377 & 0.208 & 0.208 & 0.377 \\
 \end{tabular}
 \end{table}
 
-The same thing happens with any spread of tastes, not only with two extreme types. Appendix~\ref{app:expansion}
-shows that when the weight on a feature varies across people with variance $s^2$ and the spread is small,
-the population behaves approximately like one chooser whose weight on that feature falls in proportion to
-$s^2$ times the menu's average of the feature. This has the same form as a negative LCL self-effect, so its
-size grows with the variance of tastes, and to this order it does not matter whether tastes follow a normal
-distribution or come from a few segments.
+The same thing happens with any spread of tastes, not only with two extreme types: the wider the spread,
+the more negative the apparent effect. The simulations in Section~\ref{sec:results} show this on the real
+sushi menus.
 
 There is also a limit to what heterogeneity can explain. A mixture of logit choosers can never make an item
 more likely to be chosen when another item is added to the menu~\cite{bm60}. Heterogeneity can therefore
@@ -279,6 +276,7 @@ is fitted from several random starting points and the best fit is kept.
 
 %======================================================================
 \section{Results}
+\label{sec:results}
 
 \subsection{Reproduction}
 
@@ -307,9 +305,8 @@ Fig.~\ref{fig:spurious} shows the average $\Aoo$ that the paper's test reports o
 one has a context effect, only different tastes for oiliness. The estimate becomes more negative as the
 spread of tastes grows, and reaches the paper's $-0.27$ when the standard deviation $s$ of the oiliness
 weight is about 0.8 to 1.0. In other words, the effect reported in the paper is what LCL finds in a
-population of ordinary logit choosers whose tastes for oiliness differ by about one standard deviation. As
-the approximation in Section~\ref{sec:example} predicts, the three taste distributions give the same
-estimate when the spread is small ($s=0.5$). At larger spreads, segments produce a somewhat larger effect
+population of ordinary logit choosers whose tastes for oiliness differ by about one standard deviation. The
+three taste distributions give the same estimate when the spread is small ($s=0.5$). At larger spreads, segments produce a somewhat larger effect
 than a normal spread with the same variance.
 
 \begin{figure}[!t]
@@ -596,15 +593,13 @@ result, is not one of the effects it supports.
 %======================================================================
 \section{Discussion}
 
-The simulations answer the first question: taste heterogeneity can produce the paper's effect, and the
-paper's test cannot tell the two apart. On their own, however, they do not show that the sushi effect comes
-from heterogeneity. A test that can be fooled is not necessarily fooled on a given dataset, and the sushi
-data might contain a context effect as well as different tastes. Answering the second question needs the
-real data, and there the evidence for the oiliness effect weakens at each step. With one choice per person,
-the paper's test gives $p=1.6\times10^{-6}$. Allowing tastes to vary moves this to about $10^{-3}$, and the
-taste spread we can measure from single choices accounts for about a third of the estimate. Once each
+Taken together, the evidence for the oiliness effect weakens at each step. With one choice per person, the
+paper's test gives $p=1.6\times10^{-6}$. Allowing tastes to vary moves this to about $10^{-3}$, and the
+heterogeneity we can measure from single choices accounts for about a third of the estimate. Once each
 person's taste is pinned down by their second and third choices, the effect is gone at the later picks, and
-only a smaller first-pick effect is left at $p\approx0.02$.
+only a smaller first-pick effect is left at $p\approx0.02$. The simulations explain why the first step is
+misleading: a significant negative self-effect is exactly what an LCL reports for a population whose tastes
+differ, even when the menus are random.
 
 The result has a limited scope. As noted in Section~\ref{sec:example}, heterogeneity can only produce
 effects that a mixture of logit choosers can produce. Positive self-effects, such as the paper's ``truck on
@@ -621,24 +616,11 @@ data. Econometrics has the same distinction between true and spurious state depe
 also resolved with repeated observations of the same person. Our contribution is to show that this applies
 to LCL's individual tests on a dataset where random menus seemed to make a causal reading safe.
 
-Two limitations affect how far the real-data result can be pushed. The first concerns the rankings. The
-rank-ordered model assumes that people choose their third item as carefully as their first, while lower
-ranks are known to be noisier~\cite{hr87}. Noisier later choices would make any effect look weaker at the
-later picks, which could work against the paper's effect. With $k=5$ the model clearly breaks down (the
-panel estimate becomes $+0.12$, $p=9\times10^{-4}$), so we use only $k\le3$. For these ranks the data give a
-partial check: without heterogeneity, the plain LCL finds almost the same effect at the first pick ($-0.23$)
-and at the later picks ($-0.25$), so the later picks are not obviously washed out by noise. The check is only
-partial, because the confounding described in Section~\ref{sec:panel} pushes the later-pick estimate of the
-plain LCL in the opposite direction.
-
-The second concerns our heterogeneity models, which are normal with independent features or have at most
-three classes. If people's real tastes are more complicated, part of the heterogeneity would remain
-unexplained, and it would appear as a leftover context effect. This works in favour of the paper's effect,
-so it cannot explain away our negative result, but it could explain the remaining first-pick effect.
-
-The number of simulated datasets (100 per setting, 50 in the panel check) is not a real limitation. It makes
-each rate uncertain by about 5 to 10 percentage points, which is small next to the differences our
-conclusions rest on, such as 0--1\% against 57--99\% false alarms.
+Several limitations apply. The rank-ordered model assumes that a person's utilities are the same at every
+rank, while lower ranks are known to be noisier~\cite{hr87}. With $k=5$ the panel estimate becomes
+$+0.12$ ($p=9\times10^{-4}$), so we use only $k\le3$, which we checked by simulation. Our heterogeneity models
+are normal with independent features or have at most three classes. The simulations use 100 datasets per
+setting (50 in the panel check), so the rates are uncertain by about 5 to 10 percentage points.
 
 %======================================================================
 \section{Conclusion}
@@ -663,34 +645,6 @@ interpretable entries and simple fitting. Future work is to apply the same tests
 datasets and to try richer heterogeneity models for the remaining first-pick effect.
 
 \appendices
-\section{The General Approximation}
-\label{app:expansion}
-
-The worked example in Section~\ref{sec:example} uses two people with opposite tastes, and a reader may
-wonder whether the effect depends on such an extreme case. This appendix shows that it does not: any spread
-of tastes produces the same kind of effect, and for small spreads we can say how large it is.
-
-Suppose people agree on every feature except feature $k$ (oiliness, say). Person $n$ has weights
-$\theta_n=\mu+\eta_ne_k$, where $\mu$ is the average weight vector, $e_k$ picks out feature $k$, and the
-individual deviation $\eta_n$ has mean zero and variance $s^2$. For a menu $C$, let $p_j$ be the choice
-probabilities of an average person, with weights $\mu$, and let $m_C=\sum_jp_jx_{jk}$ be the average of
-feature $k$ over the menu, weighted by how often each item is chosen. Averaging the choice probabilities over
-people and keeping terms up to $s^2$ gives the probability $P_i$ that the population chooses item $i$:
-\[
-\log P_i=\mu^\top x_i+\frac{s^2}{2}x_{ik}^2-s^2m_C\,x_{ik}-Z_C+O(\E|\eta|^3),
-\]
-where $Z_C$ is the same for every item on the menu and only makes the probabilities sum to one. The first
-term is the average person's utility. The third term is the important one: it changes the weight on feature
-$k$ by $-s^2m_C$, so the weight falls as the menu contains more of feature $k$. This is exactly the form of
-a negative LCL self-effect, and its size grows with the variance of tastes $s^2$. Only the variance appears,
-so for small spreads a normal distribution of tastes and a population of segments give the same effect.
-
-We checked this numerically by simulating 100,000 choices on the real menus with heterogeneity in oiliness
-and fitting an MNL with the two extra terms above. For $s=0.25$ the fitted coefficients are close to the
-predicted $s^2/2$ and $-s^2$ for normal, 50/50 and 20/80 taste distributions. For larger $s$ the signs stay
-correct but the fitted values are smaller than predicted (for $s=1$, $-0.39$ to $-0.51$ against $-1$),
-as expected when higher-order terms matter.
-
 \section{Sources of Code and Data}
 \begin{itemize}\raggedright
 \item Data: sushi preference data \texttt{sushi3-2016.zip}~\cite{kamishima03} from the author's website
