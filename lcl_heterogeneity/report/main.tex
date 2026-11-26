@@ -27,6 +27,7 @@
 
 \maketitle
 
+% - in the abstract, instead of jumpinng into sushi specifically, you can state the goal in a more general senes (can still mention sushi)
 \begin{abstract}
 The linear context logit (LCL) of Tomlinson and Benson models context effects, in which the menu a person
 chooses from changes how they value each feature. Its best-known result is on the sushi data, where people
@@ -142,6 +143,7 @@ and compare the model with and without it by an LRT. This is the same test as th
 model on both sides of the comparison already allows tastes to differ. If the oiliness pattern comes only
 from heterogeneity, the RC or LC model without $\Aoo$ should already explain it, and adding $\Aoo$ should not
 improve the fit. When a person makes several choices, as in the ranking data, their taste $\eta_n$ is drawn
+% why do we need a panle model? either explain clearly or remove.
 once and shared by all their choices. A model of this kind is called a panel model.
 
 \subsection{The Decomposed LCL}
@@ -226,6 +228,7 @@ simulate only the choices, from a ground truth that we choose. This tells us wha
 when we know whether a context effect exists. The base weights come from an MNL fitted to sushi, and we
 use four kinds of ground truth:
 \begin{itemize}
+% still a bit confused here, what does any test should flag almost none of these datasets mean? i get the vibe but mayeb could have a motivation and 
 \item \emph{No effect}: plain MNL. Any test should flag almost none of these datasets.
 \item \emph{True effect}: an LCL with $\Aoo=-0.27$, the paper's estimate, and identical people. This measures
       how often each test finds a real effect.
@@ -265,6 +268,7 @@ simulated.}
 
 \subsection{Implementation}
 
+% redact some of this detail, and retain the general techniques used - as in, remove the averaging needed or something maybe, and time to train.
 All models are written in PyTorch and fitted by maximum likelihood with L-BFGS, a standard optimiser for
 smooth problems of this size. We do not add any regularisation, because a penalty would change the
 likelihoods and make the LRT $p$-values invalid. The RC likelihood requires averaging the choice
@@ -328,10 +332,12 @@ When the same test is run inside an RC or LC2 model (Fig.~\ref{fig:rejections}b)
 the heterogeneity-only datasets at every spread. This holds whether the true heterogeneity is a normal spread
 or two segments, so the test does not depend on guessing the right form of heterogeneity. The RC estimate of
 $\Aoo$ stays close to zero, except that a normal RC model fitted to two equal segments leaves a small negative
+% remove this power thing, i think its unnecessary
 estimate at large spreads ($-0.08$ at $s=1$), which is almost never significant. It also costs little power. With a true effect of the paper's size and no
 heterogeneity, the test inside RC detects the effect in 91\% of datasets and inside LC2 in 88\%, compared
 with 94\% for the paper's test.
 
+% maybe instead of using "real effect" and stuff, maybe just say what you mean - -0.15 std dev of context something, i think real effect is a weird phrase.
 The last row of Table~\ref{tab:sim} combines a real effect of $-0.15$ with heterogeneity. Here the paper's
 test reports $-0.30$, twice the true value, because it adds the spurious effect to the real one. The test
 inside RC estimates $-0.14$, close to the truth. It flags only 10\% of these datasets, because an effect of
@@ -362,6 +368,7 @@ Ground truth & $\Aoo$ & flagged & $\Aoo$ & flagged & flagged \\
 No effect & $+0.00$ & 0\% & $+0.01$ & 0\% & 0\% \\
 True effect $-0.27$ & $-0.26$ & 94\% & $-0.25$ & 91\% & 88\% \\
 \midrule
+% this table could be a bit more verbose, explaining what each "ground truth" is. maybe something like - True context effect of oily menu on oiliness, normall variation on oily preference with std dev 0.75, etc.
 Normal, $s=0.75$ & $-0.19$ & 57\% & $-0.00$ & 1\% & 1\% \\
 Normal, $s=1$ & $-0.25$ & 92\% & $+0.02$ & 0\% & 0\% \\
 50/50 segments, $s=1$ & $-0.35$ & 99\% & $-0.08$ & 1\% & 0\% \\
@@ -374,13 +381,17 @@ Effect $-0.15$, $s=0.75$ & $-0.30$ & 98\% & $-0.14$ & 10\% & 6\% \\
 
 \subsection{The Real Data with One Choice per Person}
 
+% what is the heterogeneity aware test?
 We now apply the heterogeneity-aware test to the real sushi data (Table~\ref{tab:real}). Letting the
 oiliness weight vary between people adds one parameter and improves the log-likelihood by 13.9 over MNL. It
 also fits better than the paper's one-entry LCL, which has the same number of parameters, so heterogeneity
 explains the data at least as well as the context effect does. In the simulations this comparison was a
 reliable guide: RC fitted better than the one-entry LCL in every heterogeneity-only dataset and in none of
+% it fitting better ini none of the datasets with true effect is not good right? it should probably say not too worse or whatever
 the datasets with a true effect. The fitted standard deviation of the
+% what does this standard deviation mean, also shrinking in the heterogeniety model is good or bad? wbhat does it mean.
 oiliness weight is 0.45. Inside every heterogeneity model, $\Aoo$ shrinks from $-0.27$ to about $-0.21$, and
+% why does the p vallue change? what are the implications?
 its $p$-value rises from $10^{-6}$ to about $10^{-3}$, which is right at the paper's threshold. Adding the
 respondents' gender, age and region to the model does not change this.
 
@@ -402,12 +413,15 @@ Demographics + RC, all & $-9741.0$ & $-0.216$ & 10.4 ($1.2\times10^{-3}$) \\
 \end{tabular}
 \end{table}
 
+% what is a parametric bootstrap
 To see how much of the effect the measured heterogeneity can produce, we ran a parametric bootstrap. We
 simulated 200 datasets on the real menus from each heterogeneity model fitted to sushi, with no context
 effect, and applied the paper's test (Fig.~\ref{fig:boot}). With the fitted spread of 0.45 the average
 estimate is $-0.09$, about a third of the observed $-0.27$, which agrees with the simulations at $s=0.45$ in
+% what does this fitted spread and this third thing mean? i am not sure what this estimate being so and so implies.
 Fig.~\ref{fig:spurious}. An estimate as negative as $-0.27$ occurs in at most 0.5\% of datasets. So with one
 choice per person, the heterogeneity we can measure explains part of the effect but not all of it, and the
+% why do you claim this is the underlying problem?
 remaining evidence ($p\approx10^{-3}$) is too weak to settle the question either way. The underlying problem
 is that a single choice cannot tell us whether a person picked a light item because of their taste or because
 of the menu. Repeated choices by the same person can.
@@ -422,11 +436,15 @@ from a random-coefficient logit fitted to sushi, both without context effects.}
 
 \subsection{The Real Data with Several Choices per Person}
 
+% why is this section really necessary? it seems to be saying the same stuff as the previous sections, so is this like really really needded? if so, then explain why this is neded and what it shows which was not shown by one choice.
 Using the top $k$ ranks gives each person $k$ choices that share one taste but are made from menus with
+% explain what these twoo sentences mean - what is this absorption and appearing in every one choice
 different average oiliness. A context effect should appear in every one of these choices, while a taste
 difference is absorbed by the person's own coefficient. Table~\ref{tab:panel} shows the result. The plain
+% what is more significant? what does plain lcl becoming more significant ,eam?
 LCL becomes more significant as $k$ grows. Inside a panel RC model on all features, however, the effect is
 $-0.06$ ($p=0.23$) with $k=2$ and $+0.02$ ($p=0.73$) with $k=3$. Once each person's taste is pinned down by
+% is this good or bad? what is going on
 their later choices, the oiliness effect is no longer distinguishable from zero.
 
 \begin{table}[!t]
@@ -445,6 +463,7 @@ $k$ & LCL & Panel RC $+\ \Aoo$ \\
 \end{tabular}
 \end{table}
 
+% what does this null result statement mean.
 A null result is only meaningful if the test could have found the effect. We therefore simulated 50 ranking
 datasets per ground truth on the real menus, with tastes taken from the sushi panel fit. When a true effect
 was present, it was applied at every stage of the ranking to the items still remaining. The results are in
@@ -485,16 +504,21 @@ The data do not separate these two explanations.
 \label{sec:dlcl}
 
 The paper's DLCL already contains latent classes, so we asked whether it avoids the problem. Our fits of ML6
+% what have you put in this brackets what does it mean why is it there
 and the DLCL reach much better likelihoods than those reported in the paper (NLL 9762 against 9793 for ML6,
 and 9704 against 9764 for the DLCL). To get these fits we used several starting points and a very small
 ridge penalty, because with one choice per person a tiny class can otherwise drift to infinite
+% why does it improve on ml6 isint it the same thing
 coefficients. With these fits the DLCL improves on ML6 very significantly (LRT 117 on 36 parameters,
 $p=2\times10^{-10}$), where the paper reported $p=0.0089$.
 
+% what is covering all 36 entries - why would an oiliness self effeect be shared by 6 classes that is a bit confusing
 That comparison covers all 36 context entries together. For the oiliness effect alone we used two tests
 against ML6: the DLCL's own oiliness entry, which acts only inside the oiliness component, and a single
 oiliness self-effect shared by all six classes. Table~\ref{tab:dlcl} shows both on the real data and in
+% oiliness test? is it not models being used
 simulations. In the simulations, neither oiliness test is fooled by heterogeneity: each flags at most 1\%
+% is it ggood or bad? what is going on is 31% better? why do you claim this is the reason?
 of the heterogeneity-only datasets. The DLCL's own entry, however, finds a true effect in only 31\% of
 datasets, because it acts on one component instead of on everyone. The shared self-effect inside ML6 finds
 it in 82\%, close to the RC test. On the real data, both oiliness tests are far from significant once two or
@@ -508,6 +532,7 @@ flagged at $p<0.001$ (bottom)}
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{lccc}
 \toprule
+% howo is dlcl vs ml6 a model column? i dont get it
  & DLCL vs ML6 & DLCL entry & Shared $\Aoo$ \\
  & (36 entries) & (oiliness) & (all classes) \\
 \midrule
@@ -524,8 +549,10 @@ Sim.: 50/50, $s=1$ & 3\% & 1\% & 0\% \\
 \end{table}
 
 The 36-entry test stays significant on the real data. In the simulations it is somewhat too liberal (up to
+% what does too liberal mean here
 9\% of heterogeneity-only datasets at $p<0.001$), but none of them came close to the LRT of 117 seen on
 sushi (the largest was 91). So the DLCL's comparison with ML6 is a heterogeneity-aware test of the right
+% explain what is going on here in a bit more detail 
 kind, and on sushi it finds some context structure that oiliness heterogeneity does not explain. It does
 not, however, support the oiliness effect in particular.
 
@@ -533,6 +560,7 @@ not, however, support the oiliness effect in particular.
 \section{Discussion}
 
 Taken together, the evidence for the oiliness effect weakens at each step. With one choice per person, the
+% doesnt only one choice show that lcl is insufficient when we have simulated taste heterogeneity, im still unclear as to why we need multiple choices.
 paper's test gives $p=1.6\times10^{-6}$. Allowing tastes to vary moves this to about $10^{-3}$, and the
 heterogeneity we can measure from single choices accounts for about a third of the estimate. Once each
 person's taste is pinned down by their second and third choices, the effect is gone at the later picks, and
@@ -555,6 +583,7 @@ data. Econometrics has the same distinction between true and spurious state depe
 also resolved with repeated observations of the same person. Our contribution is to show that this applies
 to LCL's individual tests on a dataset where random menus seemed to make a causal reading safe.
 
+% explain the limitations in a lil bit more detail - how do these limitations affect our results - like the uncertainty causes our results to not be as strong? would the noisiness affect our results? if not - is it even a limitation? tell me it isnt if it isnt
 Several limitations apply. The rank-ordered model assumes that a person's utilities are the same at every
 rank, while lower ranks are known to be noisier~\cite{hr87}. With $k=5$ the panel estimate becomes
 $+0.12$ ($p=9\times10^{-4}$), so we use only $k\le3$, which we checked by simulation. Our heterogeneity models
@@ -568,10 +597,13 @@ We reproduced the sushi results of the linear context logit and tested whether i
 be explained by differences in taste between people. A worked example and simulations on the real menus show
 that taste heterogeneity, with no context effect, produces a negative self-effect of the paper's size and
 significance, and that testing the effect inside a random-coefficient or latent-class model keeps the
+% what does little loss of power mean? better to write still being able to capture context effects
 false-positive rate at the nominal level with little loss of power. On the real data, the fitted
 heterogeneity explains about a third of the effect with one choice per person. With two or three ranked
 choices per person, the effect is not distinguishable from zero at later picks, and a first-pick effect of
+% does this mean the effect is not real?
 about $-0.15$ remains at $p\approx0.02$. The paper's DLCL, which already contains latent classes, does not
+% then does it mean the effect is not real, again?
 share LCL's problem, but it also does not support the oiliness effect. We conclude that the paper's causal
 reading of the oiliness effect is not supported once taste heterogeneity is modelled. The practical lesson is
 that an LCL effect should be tested inside a heterogeneity model, using repeated choices per person when the
@@ -580,6 +612,7 @@ work is to apply the same tests to the paper's other datasets and to try richer 
 remaining first-pick effect.
 
 \appendices
+% explain why this appendix is needed again, and make it clearer.
 \section{The General Approximation}
 \label{app:expansion}
 
