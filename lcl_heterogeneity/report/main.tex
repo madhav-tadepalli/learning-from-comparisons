@@ -644,19 +644,6 @@ model, using repeated choices per person when the data have them. This keeps wha
 interpretable entries and simple fitting. Future work is to apply the same tests to the paper's other
 datasets and to try richer heterogeneity models for the remaining first-pick effect.
 
-\appendices
-\section{Sources of Code and Data}
-\begin{itemize}\raggedright
-\item Data: sushi preference data \texttt{sushi3-2016.zip}~\cite{kamishima03} from the author's website
-      (\url{https://www.kamishima.net/sushi/}), kept in our private repository.
-\item Reference code: the feature preprocessing follows the authors' repository
-      (\url{https://github.com/tomlinsonk/feature-context-effects}).
-\item Our code: \texttt{lcl\_heterogeneity/src} (data loading, models, reproduction, simulation study,
-      real-data analysis, bootstrap, panel check and figures), with all outputs in
-      \texttt{lcl\_heterogeneity/results}.
-\item Libraries: PyTorch, NumPy, SciPy, pandas, Matplotlib.
-\end{itemize}
-
 \section*{Acknowledgment}
 We used Claude (Anthropic), through the Claude Code assistant, to help write the analysis scripts, run the
 experiments and draft this report.
