@@ -60,8 +60,8 @@ def fig_spurious(df):
 
 def fig_rejections(df):
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.2), sharey=True)
-    tests = [("paper single test", "(a) LCL against MNL (the paper's test)"),
-             ("test in RC", "(b) the same test inside a random-coefficient logit")]
+    tests = [("paper single test", "(a)"),
+             ("test in RC", "(b)")]
     for ax, (col, title) in zip(axes, tests):
         base = df[df.kind == "mnl"].iloc[0][col]
         for kind, c in SERIES.items():
