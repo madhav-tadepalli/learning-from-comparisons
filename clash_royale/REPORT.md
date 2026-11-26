@@ -2,25 +2,45 @@
 
 *Run of 27–28 Oct 2026. All numbers come from `results/` and can be regenerated with `run_all.sh` + `src/analyze.py`.*
 
+// A short description of Clash Royale, what decks and cards mean, and the meaning of trophies and other stats could be mentioned here. Non-Clash Royale players will be lost.
+
+// Also, overall review comment is to reduce Claudespeak and use more well-formed, complete sentences.
+
+// general comments for the results section, since it was too complicated and kinda impossible to read without lsoing interest. i think we need far far more explanation of what is going on, since i have no idea what half the words in that sectioon mean, there are a lot of tables, and i am losing track of what we actually are trying to convey- i think less i smore here. choose a model we want to focus on, a  baseline model and maybe 2 serious alternatives, since if we add like a billion alternatives my head is mostly occupied by thinking what is going on and what to make of the random numbers. also, we need more graphs and more explaantions of what numbers mean. i also dont think this really conveys what we want to do with lcl/dlcl, i see blade chest but no real place where lcl or dlcl is applied. i understand if you want blade chest as one of the alternatives, but our thing is dlcl so best to at least have that as a model, maybe we can compose it with blade chest to make it even more robust. i also think we need more structure in this report - follow a storyline - introduce the dataset, the model, how it attempts to be good, and if it is actually good compared to alternatives.  
+
+// Maybe instead of a tldr section, an introduction section is better. this format of tldr first is weird
 ## TL;DR
 
 - **Task.** Given both 8-card decks, each card's level, and both players' trophies, predict who wins.
+// What does normal-ladder mean? I think this data is irrelevant, probably beetter to exclude
 - **Data.** 2.35M normal-ladder matches from about 27 hours of Season 18 ladder (28 Dec 21:00 to 30 Dec 00:05 UTC, 2020).
+// these numberes are near meaningless without the context, maybe should be left for the results section
 - **Best model: 62.3% test accuracy, log-loss 0.641.** For comparison, a coin flip is 50% / 0.693, and summing per-card strengths (Bradley–Terry) is 57.8% / 0.668.
+// fine, just reduce claude speak - explain why transitivity could be a valid reason and why it isnt
 - **Most of the gain comes from modelling matchups, not deck strength.** Swapping the transitive "deck strength" head for an intransitive one (blade-chest or MLP) gains about 0.02 log-loss and 4 points of accuracy with *any* encoder. A better encoder with a transitive head gains only about 0.006.
+// what does this mean? if it is not too relevant, better to exclude. IDK what attention and cross attention is
 - **A simple deck encoder is enough.** A sum of learned card embeddings with an MLP matchup head matches attention and cross-attention models. It trains in about 1 minute, against 33 minutes for attention and 2.9 hours for cross-attention.
+// doesnt this contradict our intransitivity claim
 - **Decks really are rock-paper-scissors.** Among the 100 most-played decks, about **50–60%** of the variance in the learned matchup logits is cyclic, meaning no single strength ranking can explain it. About 12–16% of deck triples form strict loops. The model's matchup probabilities correlate **0.76** with raw head-to-head win rates.
+// more context please, also this point is pointless
 - **The ranking holds across seeds.** Over 3 seeds, the best model scores 0.6408 ± 0.0002 log-loss, ahead of attention + blade-chest (0.6420 ± 0.0005, 2 seeds) and bag + blade-chest distance (0.6440 ± 0.0001). Seed noise is about 10× smaller than the gaps between models.
+// irrelevant, i think we should focus more on our model and less on what is also good.
 - **Gradient-boosted trees come close.** With card levels encoded properly, trees on card/level features reach 62.2% / 0.6419, just behind the best model (0.0009 log-loss) and tied with attention + blade-chest. The case for the matchup models rests on their interpretable embeddings more than on accuracy.
+// again maybe irrelevant, need to read rest of report for this
 - **Card levels matter almost as much as the decks.** Removing levels and trophies drops the best model from 62.3% to 58.9% accuracy.
 - **The embeddings are useful on their own** (section 6).
+// What does spearman mean? 
   - **Similar decks:** with an intransitive head, cosine similarity between deck embeddings tracks "beats and loses to the same decks" (Spearman up to 0.87).
+// our  project is not blade chest, how does lcl do anything here
   - **Counters:** in blade-chest models a deck's counters are a nearest-neighbour search in embedding space. Counters the model is confident about win about 68% of held-out games, where a strength-only model expects 50%.
+//useless sentences below
   - **Archetypes:** clustering the embeddings recovers archetypes.
   - **A few cycles:** most of the rock-paper-scissors structure lies in 3–5 cycles.
 
 ---
 
+// i dont need a meaning of prior work xD 
+// cut this section - i think its useless
 ## 1. Prior work (what people have done)
 
 | Work | Data | Approach | Result |
@@ -43,6 +63,10 @@
 
 **Takeaway:** there is more Clash Royale outcome-prediction work than first listed, but it is mostly hobby projects with hand-made features, no learned deck embeddings and no intransitive matchup term. The believable numbers are about 57% decks-only and about 60% with levels (unverified). The results above 80% look like leakage. I found no work combining (a) learned deck embeddings *built from cards*, (b) an explicit intransitive matchup head, and (c) card levels and trophies at the scale of millions of matches. The closest methods are Jakubik's Hearthstone deck encoder (transitive only) and MOBA hero-embedding models with opposition terms. We get 58.9% decks-only and 62.3% with levels and trophies.
 
+// can be shortened, most of it is useless - we can say 
+// - filtered and deduped the data and kept only relevant info 
+// list relevant info
+// list how matchups are made - following game mechanics, so trophy gap is not high
 ## 2. Data
 
 - **Source:** `bwandowando/clash-royale-season-18-dec-0320-dataset`, file `BattlesStaging_12292020_WL_tagged.csv` (1.38 GB). It spans 28 Dec 21:00 UTC to 30 Dec 00:05 UTC.
@@ -65,19 +89,26 @@
 All models output a logit with **logit(A, B) = −logit(B, A)**, so P(A beats B) + P(B beats A) = 1 always holds. They all share a linear trophy-gap term. Code: [`src/models.py`](src/models.py).
 
 **Baselines:**
+// explain why this is reasonable
 - `trophy`: logistic regression on the trophy gap.
+// same here
 - `trophy_level`: adds the gap in total card level.
+// why is this using unicode? any maths should have it fully rendered. explain a little about the methodology as well.
 - `card_bt`: Bradley–Terry with deck strength = Σ (card strength + card-specific level slope × level).
+// same here, what do they mean.
 - `gbdt`: gradient-boosted trees on level-weighted card presence, total level and trophies, antisymmetrised.
 
+// math issue in the tables below, avoid unicode characters. i think a but more emphasis on the encoder will help, considering this is quite important in the model. you can use full sentences and write meaningful things.
 **Siamese encoder × pairing head.** The same encoder embeds both decks, and a head pairs the two embeddings. Card tokens are a card embedding plus a card-specific level direction × the card's level.
 
+// these descriptions are extremely terse, please write with more detail and explanations. 
 | Encoder | Description |
 |---|---|
 | `bag` | Sum of the 8 card tokens (linear) |
 | `deepset` | ρ(Σ φ(token)): nonlinear, permutation-invariant |
 | `attn` | 2-layer self-attention over the 8 cards, then mean-pooled |
 
+// using short-forms without saying wbhat they mean.
 | Head | Matchup logit | Intransitive? |
 |---|---|---|
 | `bt` | s(A) − s(B) | No |
@@ -85,6 +116,7 @@ All models output a logit with **logit(A, B) = −logit(B, A)**, so P(A beats B)
 | `bc_dist` | s(A) − s(B) + ‖blade_B − chest_A‖² − ‖blade_A − chest_B‖² | Yes |
 | `mlp` | g(z_A, z_B) − g(z_B, z_A) | Yes, unrestricted |
 
+// same issue, explain these fully. we can remove if it becomes too much.
 **Others:**
 - `cross`: a 3-layer transformer over all 16 cards, with a side embedding marking which deck each card belongs to. Attention can therefore compare cards across the two decks directly.
 - `deckid_*`: classic blade-chest, with one free vector per deck that has at least 20 training plays. That is 7,328 of 1.52M unique decks, covering only 24% of train and 20% of test deck appearances. The rest share an "unseen" vector.
@@ -93,6 +125,7 @@ All models output a logit with **logit(A, B) = −logit(B, A)**, so P(A beats B)
 
 ## 4. Results
 
+// can explain the numbers a little, i am a bit lost here, what AUC and stuff mmean.
 Test set: 234,559 matches. Δ is the paired difference in test log-loss against `card_bt`, with a 95% bootstrap CI. Full table: [`results/summary.md`](results/summary.md) and [`results/all_runs.csv`](results/all_runs.csv).
 
 | Model | Params | Test log-loss | Test acc | AUC | Δ vs card_bt |
@@ -115,6 +148,7 @@ Test set: 234,559 matches. Δ is the paired difference in test log-loss against 
 
 ![model comparison](results/figures/model_comparison.png)
 
+// does this include LCL? where does our project come in?
 **The head matters more than the encoder.** Holding the encoder fixed and changing only the head (test log-loss):
 
 | Encoder | BT | bc_inner | bc_dist | MLP |
