@@ -28,6 +28,9 @@
 
 \maketitle
 
+% the abstract is too long, with not enough context, i have no idea what is going on in the second part better to keep it a bit less about the results and more about what we intent to do in the report
+% 
+
 \begin{abstract}
 The linear context logit (LCL) of Tomlinson and Benson lets the mean features of a choice set change a
 chooser's preferences, and tests each such context effect with a likelihood-ratio test. On the sushi data,
@@ -62,12 +65,15 @@ mean features of the choice set shift the chooser's preference vector through a 
 a concave log-likelihood, and each entry $A_{pq}$ has a direct reading (how feature $q$ on the menu changes
 the weight on feature $p$) and a likelihood-ratio test (LRT).
 
+% could explain what these a values and lrt mean, and contextualize
 The paper's main interpretable result is on the sushi data~\cite{kamishima03}. Each of 5,000 respondents ranks
 a random set of 10 sushi drawn from 100. The most significant effect is the oiliness self-effect,
 $\Aoo=-0.20$ in the full model and $-0.27$ when fitted alone (LRT 23, $p=1.5\times10^{-6}$). Because the menus
 are random, the authors suggest that it may be a causal effect, in which an oily menu makes oily sushi less
 appealing.
 
+% explain what choice set confounding is
+% the hypothesis of an oily preferer is nice, so this could be emphasized in more sentences witb a clearer example.
 Random menus remove choice-set confounding~\cite{tub21}, where menus depend on the chooser. They do not
 remove taste heterogeneity, where different people have different coefficients. If some people like oily
 sushi and others avoid it, an oily menu spreads the first group's choices over many oily items while the
@@ -79,6 +85,7 @@ Our question is whether LCL can tell a context effect apart from taste heterogen
 oiliness effect remains once heterogeneity is modelled.
 
 We think this is worth asking for two reasons. First, what makes LCL attractive is that each entry of $A$ can
+% this can be elaborated with the oily sushi example
 be read and tested on its own. If heterogeneity alone produces significant entries, then a significant entry
 tells us that the data are not MNL, but not that the menu changes anyone's preferences, and causal readings
 like the one above need a different test. Second, the question can actually be answered. A context effect
@@ -86,6 +93,7 @@ acts on every choice a person makes from a menu, while a taste difference stays 
 explanations make different predictions as soon as we observe the same person choosing more than once, and
 the sushi data, which record a full ranking for every respondent, let us do that.
 
+% avoid using phrases like second order explansion and these long run-on sentences. keep it short and clear, don't add more questions for the  reader before they see the context.
 Our approach has four parts. We first reproduce the paper's numbers. We then work out what heterogeneity looks
 like to an LCL, using a second-order expansion. Next, we simulate choices on the real sushi menus from ground
 truths that we control, including two kinds of heterogeneity without any context effect, and compare the
@@ -102,6 +110,7 @@ Our contributions are:
       analysis that uses the full rankings the paper discards, with a simulation check of that test.
 \end{itemize}
 
+% this section is kinda useless - either have useful stuff in it or remove it; also don't keep it in such an important location - just after intro before results.
 \subsection{Related Work}
 
 That averaging over people can create context effects is known outside machine learning. Hutchinson,
@@ -133,17 +142,20 @@ LCL's individual effects inside a heterogeneity model.
 A chooser picks item $i$ from a set $C$, and item $i$ has features $x_i\in\mathbb{R}^d$. The multinomial
 logit (MNL) has $\Pr(i\mid C)\propto\exp(\theta^\top x_i)$. The LCL~\cite{tb21} uses a preference vector that
 depends on the set:
+% instead of this props, we can just use the formula.
 \begin{equation}
 \Pr(i\mid C)\propto\exp\big((\theta+A\xb_C)^\top x_i\big),\qquad \xb_C=\frac{1}{|C|}\sum_{j\in C}x_j.
 \label{eq:lcl}
 \end{equation}
 An entry $A_{pq}$ is tested with an LRT against MNL in which only that entry is free (the paper's constrained
 LCL). We use two models of taste heterogeneity in which every individual is an MNL chooser~\cite{train09}:
+%explain in a lil more detail why thse are relevant , could have a few more sentences describing them.
 \begin{itemize}
 \item random coefficients (RC): $\theta_n=\theta+\eta_n$, $\eta_n\sim\mathcal{N}(0,\mathrm{diag}(\sigma^2))$
       on selected features;
 \item latent classes (LC): $\theta_n=\theta+\delta_c$ with probability $\pi_c$, $c=1,\dots,K$.
 \end{itemize}
+% both these paragraphs coyuuld be written in a cleaerer way assuming less context known by the reader. use full sentences and do not shorten to phrases. give claude one attempt to rewrite it in a cleaerer and cleaner way, if it fails then we can rewrite it.
 Both can be combined with $A$. The test of $\Aoo$ inside RC or LC is a one-degree-of-freedom LRT between the
 heterogeneity model with and without that entry. When a person makes several choices, $\eta_n$ is shared
 across them (a panel model).
@@ -156,6 +168,7 @@ discrete taste heterogeneity, and its test against ML6 is a test of context effe
 
 \subsection{Heterogeneity Seen Through an LCL}
 
+% instead of this weird complicated example with variables, take a concrete example witha  few options and a few choosers, and see how it is affected. 
 To see why heterogeneity can look like a context effect, consider the simplest case. Person $n$ has
 $\theta_n=\mu+\eta_ne_k$, so that everyone agrees except on feature $k$, with $\E\eta_n=0$ and
 $\mathrm{Var}\,\eta_n=s^2$. For a set $C$, let $p_j$ be the MNL probabilities at the average taste $\mu$, and
@@ -195,6 +208,7 @@ similarity type, but never an effect that breaks regularity, such as the attract
 
 \subsection{Pipeline of the Simulation Study}
 
+% having this many models thrown at you is tougfh to understand. maybe reduce the models, or explain the last three in more detail. also as usual, why these modelsa re being chosen. full sentences help as well.
 Fig.~\ref{fig:pipeline} shows the simulation design. We keep the 5,000 real sushi menus and their item
 features, and simulate only the choices, from a ground truth that we choose. The base tastes are the MNL fit to
 sushi. The ground truths are: no effect (MNL); a true effect $\Aoo=-0.266$ with identical people; a normal
@@ -235,6 +249,7 @@ The sushi data~\cite{kamishima03} has 5,000 respondents, each ranking 10 of 100 
 preferred. Following the authors' code, we take the top-ranked item as the
 choice and use six features, standardised over all item occurrences: is maki, is seafood, oiliness,
 popularity, price and availability. Oiliness is coded from 0 (oily) to 4 (light); the self-effect $\Aoo$ does
+% isnt this includes idk
 not depend on the direction of the coding. The data also include gender, age group and whether the respondent
 grew up in eastern or western Japan.
 
@@ -244,6 +259,7 @@ choices, made from menus whose mean features change from stage to stage.
 
 \subsection{Implementation Details}
 
+% more full sentences and more explanation, then cut down manually. i do not understand 90% of this paragraph.
 All models are written in PyTorch as one class with optional $A$ entries, squared terms, demographic
 interactions, random coefficients and latent classes. We fit by exact maximum likelihood with L-BFGS in
 double precision and without regularisation, so that the LRTs are not affected by a penalty. RC likelihoods
@@ -254,6 +270,8 @@ space and are not used. The simulation study took about four hours on 8 CPU core
 checks about one hour together.
 
 %======================================================================
+
+% from now on i do not have particular comments, but the interpretation of results here is tough to parse. write more clear sentences, with greater explanation and greater emphasis on the interpretation of what the result means. again reducing some tests, and models will help so that we do not get lost in the results and the essence of the conclusion moves to the end. the conclusion is pretty good, so the results should motivate that, and we do not need irrelevant results which do not contribute to the end result. i think a prompt for writing setnences more verbosely, and asking what can be cut down and is not relevant to the result will  bhelp, so that we can remove irrelevant models and experiments, and focus on the relevant ones.
 \section{Results}
 
 \subsection{Reproduction}
